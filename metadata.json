@@ -1,0 +1,6 @@
+{
+  "name": "DoodhDiary",
+  "description": "Smart dairy accounting app for daily buffalo milk records, weekly and monthly payment tracking, date-wise receipt gallery, and multi-device cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

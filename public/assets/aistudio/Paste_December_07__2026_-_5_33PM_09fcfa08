@@ -1,0 +1,1288 @@
+# PROJECT: DOODHDIARY – PREMIUM MILK & DAIRY MANAGEMENT APP
+
+## ROLE AND OBJECTIVE
+
+Act as a senior Android developer, Kotlin architect, Firebase specialist, financial accounting system designer and world-class UI/UX designer.
+
+Build a complete, production-ready native Android application named:
+
+**DoodhDiary – Smart Dairy Hisab**
+
+This app is designed for a buffalo milk supplier who regularly delivers milk to a dairy and receives payment weekly or monthly.
+
+The user wants to maintain a reliable digital record of:
+
+- Daily milk quantity delivered.
+- Price per litre.
+- Daily earnings.
+- Weekly and monthly earnings.
+- Payments received from the dairy.
+- Outstanding payment.
+- Dairy receipt photographs, organized by date.
+- All records synchronized across 2–3 Android phones using the same Google account.
+
+The app must be extremely easy to operate, visually premium, financially accurate and reliable for long-term everyday use.
+
+IMPORTANT:
+Build a genuine native Android application using Kotlin and Jetpack Compose. Do not build a website, PWA or WebView application.
+
+Do not create just a UI prototype. Implement actual working functionality.
+
+---
+
+# 1. TECHNOLOGY STACK AND ARCHITECTURE
+
+Use the following technologies:
+
+- Kotlin
+- Jetpack Compose
+- Material 3
+- MVVM architecture
+- Repository pattern
+- Kotlin Coroutines and Flow
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Cloud Storage
+- Google Credential Manager for Google authentication
+- WorkManager for background photo upload retries
+- Navigation Compose
+- Coil for image loading
+- Room only where a persistent local upload queue or other local-only data is needed.
+
+Use the Firebase Android BoM and mutually compatible, currently supported stable dependencies.
+
+Follow modern Android architecture principles, separation of concerns and unidirectional data flow.
+
+Organize the project into logical packages:
+
+- data
+- models
+- repositories
+- viewmodels
+- ui
+- navigation
+- firebase
+- storage
+- workers
+- utilities
+
+The app must be maintainable and easy to extend.
+
+# 2. DESIGN SYSTEM – PREMIUM UI
+
+I want exceptional visual quality.
+
+The application should feel like a premium banking and financial management app, not an ordinary dairy calculator.
+
+### Visual identity
+
+Primary colour: Deep Forest Green.
+
+Supporting colours:
+- Soft Cream
+- Warm White
+- Dark Charcoal
+- Muted Green
+- Subtle Gold accents
+
+Use:
+- Beautiful typography.
+- Elegant financial cards.
+- Smooth transitions.
+- Subtle micro-animations.
+- Rounded corners.
+- Beautiful charts.
+- Meaningful icons.
+- Clean spacing.
+- Excellent dark mode.
+
+Avoid:
+- Excessive gradients.
+- Childish illustrations.
+- Crowded layouts.
+- Too many colours.
+- Unnecessary animations.
+- Oversized buttons.
+
+Create an elegant app logo and launcher icon based on a milk drop combined with a simple financial/accounting symbol.
+
+### Themes
+
+Support:
+- Light theme.
+- Dark theme.
+- Follow system theme.
+
+### Language
+
+Support Hindi and English.
+
+Default language: Simple Hindi or Hinglish, with a language switch in settings.
+
+All financial information must use Indian Rupees (₹).
+
+Default date format: DD MMM YYYY.
+
+# 3. GOOGLE ACCOUNT LOGIN AND FIREBASE MULTI-DEVICE SYNC
+
+This is a critical requirement.
+
+The same Google account will be used on two or three Android phones.
+
+All devices must show the same data.
+
+### Authentication
+
+Implement genuine Google Sign-In using:
+
+Firebase Authentication + Google provider + Android Credential Manager.
+
+Features:
+
+- Premium welcome screen.
+- Continue with Google.
+- Account profile.
+- Persistent sign-in.
+- Sign out.
+- Proper authentication error handling.
+- Restore existing data after login.
+
+### UID-BASED ACCOUNT SYSTEM
+
+When a user signs in, retrieve the Firebase Authentication UID.
+
+Use this UID as the unique owner identifier for all records.
+
+Example:
+
+users/{firebaseUID}/milkEntries/
+
+users/{firebaseUID}/payments/
+
+users/{firebaseUID}/receipts/
+
+users/{firebaseUID}/settings/
+
+Never use a device ID as an account ID.
+
+Never create separate user accounts for different phones using the same Google login.
+
+### Multi-device behaviour
+
+When the same account is signed in on another phone:
+
+- All milk records must appear.
+- All payment records must appear.
+- All receipt photographs must appear.
+- All settings must synchronize.
+- Editing a record on one device must reflect on the others.
+- Newly uploaded photos must become accessible on every device.
+
+Use Firestore as the cloud database and Firebase Storage for image files.
+
+### Sync indicators
+
+Display synchronization status:
+
+- Synced
+- Syncing
+- Offline
+- Upload Pending
+- Sync Failed
+
+Provide a manual Sync Now action where appropriate.
+
+### SECURITY
+
+Create proper Firestore and Storage security rules.
+
+Every user must only access their own UID-based data.
+
+Never leave production databases in unrestricted test mode.
+
+Do not place administrative credentials or service-account private keys inside the Android application.
+
+# 4. CORE ACCOUNTING RULES
+
+The application's financial logic must be accurate.
+
+The user only needs these essential milk fields:
+
+1. Date.
+2. Quantity in litres.
+3. Rate per litre.
+4. Calculated amount.
+
+Formula:
+
+Amount = Quantity × Rate Per Litre.
+
+Example from the supplied dairy receipt:
+
+Date: 07 December 2026
+
+Quantity: 2.29 L
+
+Rate: ₹57.42/L
+
+Amount: ₹131.49
+
+IMPORTANT:
+The receipt's cumulative amount of ₹240.36 is not the individual transaction amount. Use ₹131.49 as the actual amount for this example.
+
+### Financial precision
+
+Never use Float or Double as the primary representation of financial amounts.
+
+Use BigDecimal with proper rounding or integer paise calculations.
+
+Recommended representation:
+
+- Quantity: Integer millilitres.
+- Rate: Integer paise per litre.
+- Amount: Integer paise.
+
+Calculate the individual transaction amount using precise arithmetic and round to the nearest paise using HALF_UP rounding.
+
+For 2.29 L at ₹57.42/L, the expected result is ₹131.49.
+
+Never manually guess or alter the calculated amount.
+
+The total daily, weekly and monthly figures must always be derived from the underlying milk entries.
+
+Do not maintain independent editable totals that can become inconsistent.
+
+# 5. HOME DASHBOARD
+
+Create a visually impressive home dashboard.
+
+### Header
+
+Display:
+
+- DoodhDiary logo.
+- Current date.
+- Welcome message.
+- Google account/profile icon.
+- Cloud synchronization status.
+
+### Main financial overview
+
+Create beautiful cards for:
+
+**Today's Milk**
+Total litres delivered today.
+
+**Today's Earnings**
+Total amount earned today.
+
+**This Month's Milk**
+Total litres delivered this month.
+
+**Monthly Earnings**
+Total amount earned this month.
+
+**Payment Received**
+Money received from the dairy.
+
+**Pending Payment**
+Money still owed by the dairy.
+
+Pending payment must be easy to notice.
+
+### Period selector
+
+Create a polished toggle:
+
+[ WEEKLY ] [ MONTHLY ]
+
+Allow the user to switch between both views.
+
+The summary cards, charts and payment information should update according to the selected period.
+
+### Charts
+
+Include:
+
+- Daily milk quantity chart.
+- Daily earning chart.
+- Monthly earnings trend.
+- Monthly milk supply trend.
+
+### Recent activity
+
+Show the five most recent milk entries.
+
+Provide a prominent floating button:
+
++ ADD MILK ENTRY
+
+# 6. WEEKLY AND MONTHLY ACCOUNTING
+
+This is one of the most important features.
+
+Create a complete weekly/monthly financial tracking system.
+
+### A. WEEKLY VIEW
+
+When the user selects WEEKLY, display:
+
+- Selected week.
+- Week start date.
+- Week end date.
+- Total litres supplied.
+- Total earnings.
+- Payment received for this week's milk.
+- Remaining payment.
+- Payment status.
+
+Example:
+
+Selected week: 07–13 December.
+
+Milk quantity: 35.50 L.
+
+Total earnings: ₹2,000.
+
+Payment received for this week's milk: ₹1,200.
+
+Remaining payment: ₹800.
+
+Status: PARTIALLY PAID.
+
+### B. WEEKLY PAYMENT STATUS
+
+Every week must have a clearly visible payment status.
+
+Possible statuses:
+
+1. NOT RECEIVED
+2. PARTIALLY PAID
+3. FULLY PAID
+4. ADVANCE / CREDIT
+
+Examples:
+
+If total earnings are ₹2,000 and no payment has been received:
+
+Status: NOT RECEIVED.
+
+If ₹800 has been received:
+
+Status: PARTIALLY PAID.
+
+If ₹2,000 has been received:
+
+Status: FULLY PAID.
+
+If more than ₹2,000 has been allocated to that period:
+
+Show the excess as advance or credit.
+
+Display the following information clearly:
+
+- Total earned this week.
+- Total paid for this week's milk.
+- Remaining amount.
+- Payment status.
+- Actual payment dates.
+- Payment history.
+
+Do not merely show total earnings. The user must be able to immediately understand whether the dairy has paid for the selected week.
+
+### C. MONTHLY VIEW
+
+When MONTHLY is selected, display:
+
+- Selected month and year.
+- Total milk litres.
+- Total earnings.
+- Amount received for that month's milk.
+- Remaining payment.
+- Payment status.
+
+Allow:
+
+- Previous month.
+- Next month.
+- Month/year picker.
+
+### D. WEEK AND MONTH NAVIGATION
+
+Provide:
+
+- Previous week.
+- Next week.
+- Previous month.
+- Next month.
+- Calendar-based period selection.
+
+Default week starts on Monday, but allow the user to change the starting weekday in settings.
+
+Use correct date boundaries. Avoid timezone-related date shifting.
+
+### E. PAYMENT SCHEDULE SETTING
+
+The user can configure the dairy's payment schedule:
+
+- Weekly payment.
+- Monthly payment.
+
+This preference should determine the default period shown in payment-related screens.
+
+However, both weekly and monthly views must always remain accessible.
+
+# 7. IMPORTANT: SEPARATE PAYMENT DATE FROM PAYMENT PERIOD
+
+Implement this carefully.
+
+There are two different concepts:
+
+A. When was the money actually received?
+
+B. Which milk delivery period does that money belong to?
+
+These must be stored separately.
+
+Example:
+
+The user receives money on 08 December for milk supplied during the previous week.
+
+The payment must:
+
+- Appear as money received on 08 December.
+- Be allocated to the previous week's earnings.
+- Reduce the previous week's outstanding amount.
+- Not be incorrectly counted as payment for the current week's earnings.
+
+### Payment entry fields
+
+When recording a payment, show:
+
+1. Actual payment received date.
+2. Payment amount.
+3. Payment period type (weekly or monthly).
+4. Which week/month the payment belongs to.
+5. Optional note/reference.
+
+Default the selected payment period sensibly, but always allow the user to choose a previous period.
+
+### Payment allocation
+
+Support:
+
+- One full payment.
+- Multiple partial payments.
+- One payment allocated to multiple periods.
+- Unallocated advance payments.
+
+If one payment is divided across several periods, record separate allocation amounts.
+
+The sum of allocations must never exceed the actual payment received.
+
+Do not automatically allocate an advance to future milk entries without user confirmation.
+
+### ALSO DISPLAY ACTUAL CASH RECEIVED DURING THE SELECTED WEEK
+
+In the weekly dashboard, show two different figures:
+
+1. Payment received for this week's milk.
+2. Money physically received during this calendar week.
+
+These may be different.
+
+This distinction is essential for accurate accounting.
+
+Apply the same principle to monthly reports.
+
+# 8. ADD PAYMENT SCREEN
+
+Create an attractive payment-entry interface.
+
+Fields:
+
+- Payment received date.
+- Amount received.
+- Payment period.
+- Select week or month.
+- Optional notes.
+- Save payment.
+
+Show the outstanding amount for the selected period before saving.
+
+Include payment history with:
+
+- Date received.
+- Amount.
+- Period settled.
+- Remaining balance.
+- Status.
+
+Support editing and deleting payments with confirmation.
+
+Editing or deleting a payment must automatically update the relevant accounting summaries.
+
+Never count a payment twice.
+
+# 9. ADD MILK ENTRY SCREEN
+
+Create an extremely simple milk-entry form.
+
+Fields:
+
+### Date
+
+Default to today's date.
+
+Allow previous dates through a date picker.
+
+### Quantity
+
+Decimal numeric input.
+
+Unit: L.
+
+Example: 2.29.
+
+### Rate per litre
+
+Currency input.
+
+Example: ₹57.42.
+
+Remember the previously used rate and suggest it for the next entry.
+
+The user must be able to change the rate at any time.
+
+### Total amount
+
+Automatically calculate.
+
+Display the result immediately while the user types.
+
+### Optional fields
+
+- Notes.
+- Attach receipt photograph.
+
+### Buttons
+
+- Save Entry.
+- Cancel.
+
+### Validation
+
+- Quantity must be greater than zero.
+- Rate must not be negative.
+- Invalid input must be rejected.
+- Show a warning for potentially duplicate entries on the same date.
+- Do not prohibit multiple genuine deliveries on one date.
+
+After saving, update the dashboard and all relevant reports.
+
+Allow editing and deleting previous entries.
+
+Deleting a milk entry must not automatically delete an independently uploaded date-wise receipt photograph.
+
+# 10. RECEIPT GALLERY – DATE-FIRST UPLOAD SYSTEM
+
+This feature must be implemented exactly as described.
+
+The user wants to upload dairy receipt photographs by selecting a date.
+
+**The receipt date is the primary way to organize and find photographs.**
+
+Do not make attaching a photograph to a milk transaction compulsory.
+
+### Receipt upload interface
+
+Create a dedicated screen named:
+
+RECEIPTS
+
+At the top, show:
+
+- Upload Receipt button.
+- Camera option.
+- Gallery option.
+- Date filter.
+- Search by date.
+- Calendar view.
+
+### Upload workflow
+
+When the user taps Upload Receipt:
+
+Step 1: Select a date.
+
+Step 2: Select one or multiple photographs from the gallery or camera.
+
+Step 3: Show image previews.
+
+Step 4: Confirm the upload.
+
+Step 5: Save each image with the selected date.
+
+The user must be able to upload multiple receipt photographs for a single date.
+
+### DATE-WISE GALLERY
+
+Organize photographs like this:
+
+07 December 2026
+- Receipt photo 1
+- Receipt photo 2
+
+08 December 2026
+- Receipt photo 1
+
+09 December 2026
+- Receipt photo 1
+- Receipt photo 2
+
+Display dates as clear section headings.
+
+Include a calendar view where dates containing receipt photographs are marked.
+
+### SEARCH
+
+Allow the user to:
+
+- Search by exact date.
+- Filter by month.
+- Browse previous months.
+- Open all photos for a specific date.
+
+The user must be able to find an old receipt simply by remembering its date.
+
+### OPTIONAL MILK ENTRY CONNECTION
+
+The date-based receipt system is primary.
+
+However, support optional connections to milk entries.
+
+When a receipt is uploaded for a date that already contains milk entries, display a suggestion:
+
+"Milk entry available for this date. Link this receipt?"
+
+The user can choose:
+
+- Link to milk entry.
+- Skip linking.
+
+If a receipt is uploaded from inside a milk entry, automatically suggest that entry.
+
+Never force the user to link photographs to individual milk entries.
+
+A receipt without a linked milk entry must still be fully saved, searchable and synchronized.
+
+Deleting a milk entry must not delete its receipt photograph. Remove the association but preserve the photograph in the date-wise gallery.
+
+### RECEIPT IMAGE MANAGEMENT
+
+Implement:
+
+- Camera capture.
+- System photo picker.
+- Image preview.
+- Full-screen viewing.
+- Pinch-to-zoom.
+- Multiple photos per date.
+- Replace image.
+- Delete image with confirmation.
+- Upload progress.
+- Upload retry.
+
+Use image compression without making the receipt text unreadable.
+
+Store photo files in Firebase Cloud Storage.
+
+Store metadata and storage paths in Firestore.
+
+### OFFLINE PHOTOS
+
+If the user uploads an image without internet:
+
+- Save it safely in local app storage.
+- Add it to a persistent pending-upload queue.
+- Display Pending Upload.
+- Use WorkManager to retry when internet returns.
+- Do not delete the local file until upload succeeds and metadata is synchronized.
+- Handle interrupted uploads safely.
+
+All uploaded photographs must be accessible from the other phones using the same Google account.
+
+# 11. MILK RECORDS SCREEN
+
+Create a separate Milk Records section.
+
+Display all transactions in chronological order.
+
+Each record shows:
+
+- Date.
+- Quantity.
+- Rate per litre.
+- Amount.
+- Receipt indicator if a photograph exists.
+
+Features:
+
+- Today filter.
+- Yesterday filter.
+- Weekly filter.
+- Monthly filter.
+- Custom date range.
+- Search.
+- Edit.
+- Delete.
+- View details.
+
+When multiple entries exist on one date, display the individual transactions and a combined daily summary.
+
+# 12. REPORTS AND ANALYTICS
+
+Create a premium Reports section.
+
+Include:
+
+- Total milk supplied.
+- Total earnings.
+- Total payments received.
+- Total outstanding payment.
+- Average litres per day.
+- Weighted average rate per litre.
+- Highest earning day.
+- Highest milk quantity day.
+- Weekly earnings trend.
+- Monthly earnings trend.
+- Payment history.
+
+Include custom date range selection.
+
+### PDF EXPORT
+
+Generate professional PDF statements with:
+
+- Application name.
+- Selected date range.
+- Total litres.
+- Total earnings.
+- Total payments.
+- Pending amount.
+- Date-wise milk records.
+- Payment history.
+
+### CSV EXPORT
+
+Allow export of milk records and payment records separately.
+
+Ensure exports contain correct amounts and dates.
+
+Provide Android Share Sheet integration.
+
+# 13. FIREBASE DATABASE DESIGN
+
+Use Cloud Firestore as the main cloud database.
+
+All data must be isolated by authenticated UID.
+
+Suggested structure:
+
+users/{uid}
+
+users/{uid}/milkEntries/{entryId}
+
+users/{uid}/payments/{paymentId}
+
+users/{uid}/paymentAllocations/{allocationId}
+
+users/{uid}/receipts/{receiptId}
+
+users/{uid}/settings/profile
+
+### Milk entry model
+
+- entryId
+- date (yyyy-MM-dd)
+- quantityMl
+- ratePaisePerLitre
+- amountPaise
+- notes
+- receiptIds
+- createdAt
+- updatedAt
+- updatedByDeviceId
+
+### Payment model
+
+- paymentId
+- paymentDate
+- amountPaise
+- note
+- createdAt
+- updatedAt
+- updatedByDeviceId
+
+### Payment allocation model
+
+- allocationId
+- paymentId
+- periodType
+- periodStart
+- periodEnd
+- allocatedAmountPaise
+- createdAt
+
+Each allocation must belong to a specific weekly or monthly period.
+
+### Receipt model
+
+- receiptId
+- receiptDate
+- storagePath
+- thumbnailPath (optional)
+- linkedMilkEntryIds (optional)
+- createdAt
+- uploadStatus
+- fileSize
+- mimeType
+
+### Settings model
+
+- paymentSchedule
+- weekStartingDay
+- language
+- theme
+- lastUsedMilkRatePaise
+- currency
+
+Use date-only strings for dairy business dates and timestamps for event creation/update times.
+
+Never rely on device-local floating-point calculations for financial totals.
+
+### ACCOUNTING CALCULATION RULES
+
+For each selected period:
+
+Total earnings = Sum of milk entry amounts belonging to that period.
+
+Total payment received for that period = Sum of payment allocations assigned to that period.
+
+Outstanding = Total earnings minus payment allocations.
+
+Do not allow outstanding to appear negative.
+
+If allocated payment exceeds earnings, show the surplus as advance/credit.
+
+Actual cash received during a period = Sum of payments whose actual paymentDate falls within that period, regardless of which earnings period they settle.
+
+Recalculate period summaries from the underlying records whenever records change.
+
+Avoid duplicated summary updates from multiple devices.
+
+Do not use a stale device's cached period total to overwrite newer cloud information.
+
+# 14. FIREBASE SECURITY AND SETUP
+
+Implement genuine Firebase integration.
+
+The implementation must support:
+
+1. Firebase project configuration.
+2. Android package registration.
+3. Google authentication activation.
+4. Debug/release SHA fingerprint configuration.
+5. Correct google-services.json integration.
+6. Firestore database connection.
+7. Cloud Storage connection.
+8. Security rules.
+9. Authentication state restoration.
+10. Cloud data retrieval and updates.
+
+### Firestore security
+
+Require an authenticated user and verify that the requested UID matches request.auth.uid.
+
+### Storage security
+
+Use a storage path containing the authenticated UID.
+
+Restrict reads and writes to the owner's own files.
+
+Restrict accepted image content types and maximum file sizes.
+
+Do not expose other users' files.
+
+Do not use unrestricted test rules in production.
+
+If Firebase configuration is unavailable, do not fake successful login or cloud synchronization.
+
+Instead:
+
+- Build the real Firebase integration.
+- Show a clear configuration-required state.
+- Explain exactly which Firebase Console steps are still necessary.
+- Keep the project buildable.
+
+# 15. OFFLINE MODE AND MULTI-DEVICE CONFLICT HANDLING
+
+The user may sometimes have no internet connection.
+
+Implement:
+
+- Cached milk records.
+- Offline record creation.
+- Offline record editing.
+- Offline data viewing where cached data is available.
+- Automatic Firestore synchronization when connectivity returns.
+- Persistent receipt upload queue.
+- Upload retry.
+- Clear synchronization indicators.
+
+Use Firestore Android offline persistence for eligible database operations.
+
+Do not assume that a never-before-downloaded record will be available offline.
+
+### Prevent duplicate data
+
+Use unique UUIDs for milk entries, payments, payment allocations and receipts.
+
+Do not create a new record every time a retry occurs.
+
+### Concurrent edits
+
+If two devices edit the same transaction before synchronizing:
+
+- Detect the conflict where practical.
+- Preserve a recoverable version of the previous data.
+- Display which version is newer.
+- Do not silently discard important financial changes.
+- Let the user resolve conflicting edits.
+
+Do not rely on last-write-wins behaviour as the only conflict-management strategy.
+
+Do not use server-only transactions as a requirement for ordinary offline record creation.
+
+Use safe idempotent writes and appropriate atomic operations when online.
+
+# 16. NAVIGATION STRUCTURE
+
+Use a beautiful five-section bottom navigation bar:
+
+1. Home
+2. Records
+3. Payments
+4. Receipts
+5. More
+
+Include a persistent, easily accessible Add Milk floating action button.
+
+### More screen
+
+Include:
+
+- Reports.
+- Settings.
+- Google account.
+- Sync status.
+- Language.
+- Theme.
+- Payment schedule.
+- Week starting day.
+- Data export.
+- About application.
+- Sign out.
+
+# 17. SETTINGS AND DATA MANAGEMENT
+
+Allow the user to:
+
+- Change language.
+- Change light/dark theme.
+- Select weekly/monthly payment preference.
+- Change week starting day.
+- Change default rate suggestion.
+- View signed-in Google account.
+- View synchronization status.
+- Export data.
+- Sign out.
+
+Provide a data backup/export option.
+
+Add a clearly labelled account-data deletion option with strong confirmation, explaining that permanent cloud deletion affects all synced devices.
+
+Do not silently erase financial history.
+
+# 18. PERFORMANCE AND ACCESSIBILITY
+
+The app must run smoothly on ordinary Android phones.
+
+Optimize:
+
+- App startup.
+- Firestore queries.
+- Image thumbnail loading.
+- Image caching.
+- Background uploads.
+- Memory usage.
+- List scrolling.
+- Chart rendering.
+
+Support different Android screen sizes.
+
+Use accessible labels, readable typography and adequate touch targets.
+
+Avoid unnecessary battery consumption.
+
+# 19. COMPLETE TESTING CHECKLIST
+
+Do not declare the application complete until the following tests have been performed.
+
+### TEST 1 – BASIC MILK CALCULATION
+
+Input:
+
+Date: 07-12-2026
+
+Quantity: 2.29 L
+
+Rate: ₹57.42/L
+
+Expected amount: ₹131.49.
+
+### TEST 2 – MULTIPLE ENTRIES
+
+Add two milk transactions on the same date.
+
+Expected:
+
+Correct individual amounts and combined daily totals.
+
+### TEST 3 – WEEKLY SUMMARY
+
+Add multiple entries during a week.
+
+Expected:
+
+Correct total litres and total earnings for that week.
+
+### TEST 4 – PAYMENT NOT RECEIVED
+
+Weekly earnings: ₹2,000.
+
+Payment received for that week: ₹0.
+
+Expected:
+
+Status: NOT RECEIVED.
+
+Pending: ₹2,000.
+
+### TEST 5 – PARTIAL PAYMENT
+
+Weekly earnings: ₹2,000.
+
+Payment received for that week: ₹1,200.
+
+Expected:
+
+Status: PARTIALLY PAID.
+
+Pending: ₹800.
+
+### TEST 6 – FULL PAYMENT
+
+Weekly earnings: ₹2,000.
+
+Payment received for that week: ₹2,000.
+
+Expected:
+
+Status: FULLY PAID.
+
+Pending: ₹0.
+
+### TEST 7 – OLD WEEK PAYMENT RECEIVED THIS WEEK
+
+Previous week's milk earnings: ₹2,000.
+
+Payment received on 08 December: ₹2,000.
+
+Payment allocated to the previous week.
+
+Expected:
+
+Previous week becomes FULLY PAID.
+
+Actual cash received during the current week increases by ₹2,000.
+
+Current week's earnings and payment status do not change incorrectly.
+
+### TEST 8 – MULTIPLE PARTIAL PAYMENTS
+
+Receive ₹500, then ₹700, then ₹800 against one weekly period.
+
+Expected:
+
+Correct cumulative payment of ₹2,000.
+
+No duplicate counting.
+
+### TEST 9 – MONTHLY PAYMENT
+
+Record monthly milk earnings and multiple payments.
+
+Expected:
+
+Correct payment status and outstanding amount.
+
+### TEST 10 – DATE-FIRST RECEIPT UPLOAD
+
+Select 07 December 2026.
+
+Upload two receipt photographs.
+
+Expected:
+
+Both photos appear under 07 December in the receipt gallery.
+
+Neither photo must require a milk-entry link.
+
+### TEST 11 – RECEIPT SEARCH
+
+Search for 07 December 2026.
+
+Expected:
+
+Both photographs are displayed.
+
+### TEST 12 – OPTIONAL MILK CONNECTION
+
+Link a receipt to an existing milk entry.
+
+Expected:
+
+The entry displays the associated receipt.
+
+### TEST 13 – DELETE MILK ENTRY
+
+Delete a milk entry which has a linked receipt.
+
+Expected:
+
+The milk entry is deleted, but the photograph remains in the date-wise receipt library.
+
+### TEST 14 – MULTI-DEVICE SYNC
+
+Sign in using the same Google account on two different Android phones.
+
+Expected:
+
+All milk entries, payments, photographs and settings are synchronized.
+
+### TEST 15 – OFFLINE MODE
+
+Add milk records while offline.
+
+Expected:
+
+Records remain available locally and synchronize once online.
+
+### TEST 16 – PHOTO UPLOAD RETRY
+
+Attempt to upload a receipt offline.
+
+Reconnect to the internet.
+
+Expected:
+
+Photo is uploaded and its metadata is synchronized without duplicate images.
+
+### TEST 17 – EDIT TRANSACTION
+
+Edit an old transaction.
+
+Expected:
+
+All affected daily, weekly and monthly totals are recalculated.
+
+### TEST 18 – EXPORT
+
+Generate monthly PDF and CSV reports.
+
+Expected:
+
+All totals, payments and records are accurate.
+
+### TEST 19 – SECURITY
+
+Attempt to access another UID's data.
+
+Expected:
+
+Access is denied by Firebase Security Rules.
+
+### TEST 20 – DARK MODE AND LANGUAGE
+
+Switch themes and languages.
+
+Expected:
+
+All screens remain readable and functional.
+
+# 20. DEVELOPMENT AND DELIVERY REQUIREMENTS
+
+Develop the complete project, not just a visual demo.
+
+Use the following development sequence:
+
+PHASE 1: Project setup and design system.
+
+PHASE 2: Navigation and all UI screens.
+
+PHASE 3: Milk entry and accounting calculation engine.
+
+PHASE 4: Weekly/monthly payment and allocation system.
+
+PHASE 5: Date-first receipt gallery.
+
+PHASE 6: Firebase Authentication, Firestore and Cloud Storage.
+
+PHASE 7: Offline support and multi-device synchronization.
+
+PHASE 8: Reports, PDF and CSV export.
+
+PHASE 9: Testing, bug fixing and final build.
+
+If the implementation requires multiple generation steps, continue working on the existing project without replacing completed features or breaking the existing architecture.
+
+Do not remove features to make implementation easier.
+
+Do not leave important buttons as decorative placeholders.
+
+Do not use dummy data to simulate a working cloud connection.
+
+Provide actual working source files and a successful Android build.
+
+If a Firebase Console action is required from the user, provide precise step-by-step instructions and clearly identify it.
+
+### FINAL PRODUCT EXPECTATION
+
+The final application should be a premium-quality native Android dairy accounting system.
+
+The user should be able to:
+
+- Record daily buffalo milk delivery in seconds.
+- Know daily, weekly and monthly earnings.
+- Check whether weekly payment was received.
+- Know exactly how much payment was received and how much is pending.
+- Track monthly settlements.
+- Upload receipt photographs date-wise.
+- Find old receipts by selecting their date.
+- Link receipts to milk entries optionally.
+- Use the same account on 2–3 Android phones.
+- Access synchronized records and photographs.
+- Work offline and synchronize later.
+
+**Make DoodhDiary a genuinely reliable, beautiful and easy-to-use digital dairy accounting solution. Accuracy, simplicity, Firebase synchronization and excellent UI are the highest priorities.**

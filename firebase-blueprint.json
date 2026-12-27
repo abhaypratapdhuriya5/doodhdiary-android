@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated Google account profile root document isolated by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "User display name (max 80 chars)" },
+        "email": { "type": "string", "description": "User email address (max 120 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["displayName", "email", "createdAt", "updatedAt"]
+    },
+    "MilkEntry": {
+      "title": "Milk Entry",
+      "description": "Single buffalo milk delivery transaction stored in exact millilitres and paise.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "Dairy business date yyyy-MM-dd" },
+        "quantityMl": { "type": "integer", "description": "Milk quantity in integer millilitres (> 0)" },
+        "ratePaisePerLitre": { "type": "integer", "description": "Rate per litre in integer paise (>= 0)" },
+        "amountPaise": { "type": "integer", "description": "Calculated amount in integer paise (HALF_UP)" },
+        "notes": { "type": "string", "description": "Optional delivery notes (max 300 chars)" },
+        "version": { "type": "integer", "description": "Monotonic version for multi-device conflict detection" },
+        "updatedByDeviceId": { "type": "string", "description": "Device attribution identifier (never account ID)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["date", "quantityMl", "ratePaisePerLitre", "amountPaise", "notes", "version", "updatedByDeviceId", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "Payment Record",
+      "description": "Physical payment received from the dairy with actual payment date separate from settlement period.",
+      "type": "object",
+      "properties": {
+        "paymentDate": { "type": "string", "description": "Actual date money was received yyyy-MM-dd" },
+        "amountPaise": { "type": "integer", "description": "Actual payment received in integer paise (> 0)" },
+        "note": { "type": "string", "description": "Optional reference or note (max 300 chars)" },
+        "version": { "type": "integer", "description": "Monotonic edit version" },
+        "updatedByDeviceId": { "type": "string", "description": "Device attribution identifier" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["paymentDate", "amountPaise", "note", "version", "updatedByDeviceId", "createdAt", "updatedAt"]
+    },
+    "PaymentAllocation": {
+      "title": "Payment Allocation",
+      "description": "Allocates a PaymentRecord (or partial split) to a specific weekly, monthly, or custom milk delivery period.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "description": "Parent payment document ID" },
+        "periodType": { "type": "string", "enum": ["WEEKLY", "MONTHLY", "CUSTOM"], "description": "Period granularity" },
+        "periodStart": { "type": "string", "description": "Start date of settled milk period yyyy-MM-dd" },
+        "periodEnd": { "type": "string", "description": "End date of settled milk period yyyy-MM-dd" },
+        "periodKey": { "type": "string", "description": "Stable composite settlement period key (optional for legacy docs)" },
+        "periodName": { "type": "string", "description": "Optional human-readable settlement period label" },
+        "recurringCycleId": { "type": "string", "description": "Optional recurring cycle identifier" },
+        "allocatedAmountPaise": { "type": "integer", "description": "Allocated amount in integer paise (> 0)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["paymentId", "periodType", "periodStart", "periodEnd", "allocatedAmountPaise", "createdAt"]
+    },
+    "CustomPeriod": {
+      "title": "Saved Custom Settlement Period",
+      "description": "User-saved named date-to-date settlement period synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "periodName": { "type": "string", "description": "User label for the settlement period (e.g. First Payment)" },
+        "periodStart": { "type": "string", "description": "Inclusive start date yyyy-MM-dd" },
+        "periodEnd": { "type": "string", "description": "Inclusive end date yyyy-MM-dd" },
+        "periodKey": { "type": "string", "description": "Stable composite key CUSTOM:start:end" },
+        "recurringCycleId": { "type": "string", "description": "Associated recurring cycle ID or empty for standalone custom" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["periodName", "periodStart", "periodEnd", "periodKey", "recurringCycleId", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Synced dairy accounting preferences including configurable recurring custom cycle boundaries.",
+      "type": "object",
+      "properties": {
+        "paymentSchedule": { "type": "string", "enum": ["WEEKLY", "MONTHLY", "CUSTOM"] },
+        "weekStartingDay": { "type": "string", "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] },
+        "customCycleEndDays": { "type": "array", "items": { "type": "integer" }, "description": "Ascending cut-off days in 1..28 (default [10, 20] for 1-10, 11-20, 21-end)" },
+        "activeRecurringCycleId": { "type": "string", "description": "Identifier for active recurring cycle preset or custom configuration" },
+        "customCycleName": { "type": "string", "description": "Display name for active recurring payment cycle" },
+        "language": { "type": "string", "enum": ["HINGLISH", "HINDI", "ENGLISH"] },
+        "theme": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "lastUsedMilkRatePaise": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user root document isolated strictly by Firebase Auth UID."
+    },
+    "/users/{userId}/milkEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/MilkEntry" },
+      "description": "User's daily buffalo milk delivery records."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Actual payments received from the dairy."
+    },
+    "/users/{userId}/paymentAllocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/PaymentAllocation" },
+      "description": "Payment allocations mapping received payments to weekly, monthly, or custom milk periods."
+    },
+    "/users/{userId}/customPeriods/{periodId}": {
+      "schema": { "$ref": "#/entities/CustomPeriod" },
+      "description": "User-saved custom date-to-date settlement periods."
+    },
+    "/users/{userId}/settings/{settingDocId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Synced user preferences at document ID 'profile'."
+    }
+  }
+}

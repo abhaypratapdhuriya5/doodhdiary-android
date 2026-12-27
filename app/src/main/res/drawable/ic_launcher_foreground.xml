@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.90"
+        android:scaleY="0.90"
+        android:translateY="1">
+
+        <!-- Full warm-cream milk droplet on transparent background -->
+        <path
+            android:fillColor="#FFFBF7EA"
+            android:pathData="M54,24 C60.5,34.5 76,47.5 76,60 A22,22 0 0,1 54,82 A22,22 0 0,1 32,60 C32,47.5 47.5,34.5 54,24 Z" />
+
+        <!-- Golden Rupee (₹) emblem -->
+        <path
+            android:fillColor="#FFC59B38"
+            android:pathData="M48.1,40.0 L61.5,40.0 L60.3,42.3 L56.3,42.3 C56.9,43.0 57.3,43.8 57.5,44.7 L61.2,44.7 L60.0,47.0 L57.4,47.0 C56.8,50.0 54.4,51.7 51.0,52.0 L58.1,58.4 L54.5,58.4 L47.2,51.7 L47.2,49.8 L50.2,49.8 C52.8,49.8 54.3,48.7 54.7,47.0 L47.0,47.0 L48.1,44.7 L54.6,44.7 C54.1,43.2 52.7,42.3 50.5,42.3 L47.0,42.3 Z" />
+
+        <!-- Three golden dairy ledger stripes aligned precisely to the droplet arc -->
+        <path
+            android:fillColor="#FFC59B38"
+            android:pathData="M32.0,60.2 L76.0,60.2 A22,22 0 0,1 75.82,62.8 L32.18,62.8 A22,22 0 0,1 32.0,60.2 Z" />
+        <path
+            android:fillColor="#FFC59B38"
+            android:pathData="M32.78,65.8 L75.22,65.8 A22,22 0 0,1 74.33,68.4 L33.67,68.4 A22,22 0 0,1 32.78,65.8 Z" />
+        <path
+            android:fillColor="#FFC59B38"
+            android:pathData="M35.18,71.4 L72.82,71.4 A22,22 0 0,1 70.97,74.0 L37.03,74.0 A22,22 0 0,1 35.18,71.4 Z" />
+
+    </group>
+
+</vector>
